@@ -16,13 +16,14 @@ const TYPE_ADJUST: Partial<Record<EventType, Partial<Record<Category, number>>>>
 
 export const CONTINGENCY_RATE = 0.05;
 
-export function contingencyFor(budget: number): number {
-  return Math.max(1000, Math.round(budget * CONTINGENCY_RATE));
+export function contingencyFor(budget: number, rate = CONTINGENCY_RATE): number {
+  if (rate <= 0) return 0;
+  return Math.max(1000, Math.round(budget * rate));
 }
 
 /** Splits the budget across requested services using event type weights, after holding back a contingency reserve. */
-export function allocateBudget(req: Pick<EventRequirements, "budget" | "services" | "eventType">): { lines: BudgetAllocationLine[]; contingency: number; net: number } {
-  const contingency = contingencyFor(req.budget);
+export function allocateBudget(req: Pick<EventRequirements, "budget" | "services" | "eventType">, rate = CONTINGENCY_RATE): { lines: BudgetAllocationLine[]; contingency: number; net: number } {
+  const contingency = contingencyFor(req.budget, rate);
   const net = req.budget - contingency;
   const weights = req.services.map((c) => ({ c, w: TYPE_ADJUST[req.eventType]?.[c] ?? BASE_WEIGHTS[c] }));
   const total = weights.reduce((s, x) => s + x.w, 0);
@@ -119,7 +120,7 @@ export function buildPackages(req: EventRequirements, candidates: Partial<Record
   const feasible = minimumCost <= netBudget;
   if (!feasible) {
     const gap = minimumCost - netBudget;
-    suggestions.push(`Increase the budget by at least ${formatINR(gap + contingencyFor(req.budget + gap) - contingencyFor(req.budget))} to cover the cheapest complete package.`);
+    suggestions.push(`Increase the budget by at least ${formatINR(Math.ceil(gap / (1 - CONTINGENCY_RATE) / 100) * 100)} to cover the cheapest complete package.`);
     // Which optional service would close the gap?
     for (const c of cats) {
       if (c === "venue" || c === "catering") continue;
@@ -144,10 +145,10 @@ export function buildPackages(req: EventRequirements, candidates: Partial<Record
   return { packages, recommendedTier: balanced ? "balanced" : "essential", feasibility: { feasible, minimumCost, suggestions }, redistribution };
 }
 
-export async function runBudgetAllocation(req: EventRequirements, ctx: AgentContext) {
-  ctx.log("budget", "start", `Allocating ${formatINR(req.budget)} across ${req.services.length} services`);
+export async function runBudgetAllocation(req: EventRequirements, ctx: AgentContext, rate = CONTINGENCY_RATE) {
+  ctx.log("budget", "start", `Allocating ${formatINR(req.budget)} across ${req.services.length} services with a ${Math.round(rate * 100)}% contingency`);
   await ctx.pause();
-  const result = allocateBudget(req);
+  const result = allocateBudget(req, rate);
   ctx.log("budget", "result", `Reserved ${formatINR(result.contingency)} contingency, ${formatINR(result.net)} available for vendors`, {
     allocation: result.lines.map((l) => ({ category: l.category, allocated: l.allocated, share: `${Math.round(l.share * 100)}%` })),
   });

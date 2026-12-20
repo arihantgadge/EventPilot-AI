@@ -89,7 +89,7 @@ export function parseBudget(t: string): number | null {
   return null;
 }
 
-const GUEST_NOUNS = "(?:students?|guests?|people|persons?|pax|attendees?|employees?|members?|delegates?|kids?|friends?|colleagues?|लोग|लोगों|लोगो|विद्यार्थी|छात्र|छात्रों|मेहमान|पाहुणे|लोक|लोकांसाठी|जण)";
+const GUEST_NOUNS = "(?:students?|guests?|people|persons?|pax|attendees?|employees?|members?|delegates?|kids?|friends?|colleagues?|लोग|लोगों|लोगो|विद्यार्थी|छात्र|छात्रों|मेहमान|पाहुणे|पाहुण्यां[^\\s,]*|लोक|लोकांसाठी|जण)";
 
 export function parseGuests(t: string): { count: number; noun: string } | null {
   const m = t.match(new RegExp(`(\\d[\\d,]*)\\s*${GUEST_NOUNS}`));
@@ -216,7 +216,7 @@ export interface ParsedRequest {
   detected: string[];
 }
 
-export function parseEventRequest(prompt: string, defaults: { city?: string; today?: string } = {}): ParsedRequest {
+export function parseEventRequest(prompt: string, defaults: { city?: string; today?: string; diet?: Diet } = {}): ParsedRequest {
   const t = normalise(prompt);
   const base = defaults.today ?? today();
   const assumptions: string[] = [];
@@ -249,8 +249,8 @@ export function parseEventRequest(prompt: string, defaults: { city?: string; tod
 
   const startTime = parseTime(t) ?? "18:00";
   const durationHours = parseDuration(t) ?? 4;
-  const dietary = parseDiet(t) ?? "veg";
-  if (!parseDiet(t)) assumptions.push("Menu preference not stated, planned vegetarian.");
+  const dietary = parseDiet(t) ?? defaults.diet ?? "veg";
+  if (!parseDiet(t)) assumptions.push(`Menu preference not stated, planned ${dietary === "veg" ? "vegetarian" : dietary.replace("_", " ")} from your defaults.`);
   let services = parseServices(t);
   if (services.length === 0) {
     services = ["venue", "catering", "decoration", "lighting", "sound"];

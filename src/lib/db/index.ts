@@ -48,12 +48,17 @@ export function resetDbConnection() {
   g.__epDb = undefined;
 }
 
+// node:sqlite returns null-prototype rows; copy them into plain objects so they
+// serialise cleanly (React Server Components refuse null-prototype objects).
+const plain = <T>(row: unknown): T => ({ ...(row as object) }) as T;
+
 export function all<T>(sql: string, ...params: SqlValue[]): T[] {
-  return getDb().prepare(sql).all(...params) as T[];
+  return getDb().prepare(sql).all(...params).map((r) => plain<T>(r));
 }
 
 export function get<T>(sql: string, ...params: SqlValue[]): T | undefined {
-  return getDb().prepare(sql).get(...params) as T | undefined;
+  const row = getDb().prepare(sql).get(...params);
+  return row ? plain<T>(row) : undefined;
 }
 
 export function run(sql: string, ...params: SqlValue[]) {

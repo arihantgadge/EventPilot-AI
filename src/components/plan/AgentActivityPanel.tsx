@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import {
-  Brain, Buildings, CalendarCheck, CheckCircle, CookingPot, Database, Handshake, Palette, Radar, Speaker, Warning, Wallet, Wrench, XCircle, CircleNotch,
+  Brain, Buildings, CalendarCheck, CheckCircle, CookingPot, Database, Handshake, Palette, Binoculars, SpeakerHifi, Warning, Wallet, Wrench, XCircle, CircleNotch,
 } from "@phosphor-icons/react/dist/ssr";
 import { AGENTS, type ActivityEvent, type AgentName } from "@/lib/types";
 import { cn } from "../ui";
 
 const ICONS: Record<AgentName, typeof Brain> = {
-  orchestrator: Brain, budget: Wallet, venue: Buildings, catering: CookingPot, decoration: Palette, rental: Speaker,
-  negotiation: Handshake, scheduling: CalendarCheck, monitoring: Radar,
+  orchestrator: Brain, budget: Wallet, venue: Buildings, catering: CookingPot, decoration: Palette, rental: SpeakerHifi,
+  negotiation: Handshake, scheduling: CalendarCheck, monitoring: Binoculars,
 };
 
 type Status = "idle" | "working" | "done" | "warning" | "reused";

@@ -89,7 +89,7 @@ export function PlannerApp({ initial, aiMode }: { initial: Initial | null; aiMod
         <p className="body-6 mt-2 max-w-[680px] text-plum-200">Mention the occasion, guest count, city, date, budget and services. Write in English, Hindi or Marathi. Anything you leave out is assumed and shown to you.</p>
         <form onSubmit={(e) => { e.preventDefault(); run(); }} className="mt-6">
           <label htmlFor="planner-prompt" className="sr-only">Event description</label>
-          <Textarea id="planner-prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} className="border-plum-700 bg-plum-950/60 text-ivory-50 placeholder:text-plum-400 focus:border-marigold-500 focus:ring-marigold-500/30" placeholder="Organize a farewell party for 200 students in Pune within ₹50,000 next Saturday…" aria-invalid={!!error && phase !== "running"} disabled={phase === "running"} />
+          <Textarea id="planner-prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} dark placeholder="Organize a farewell party for 200 students in Pune within ₹50,000 next Saturday…" aria-invalid={!!error && phase !== "running"} disabled={phase === "running"} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
@@ -106,7 +106,7 @@ export function PlannerApp({ initial, aiMode }: { initial: Initial | null; aiMod
       </section>
 
       {phase !== "idle" && (
-        <div className="grid gap-6 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           <div className="space-y-6 xl:col-span-3">
             <Card className="p-6">
               <div className="mb-4 flex items-center justify-between gap-3">
@@ -151,7 +151,7 @@ export function PlannerApp({ initial, aiMode }: { initial: Initial | null; aiMod
             <Tabs initial={tab} onChange={setTab} tabs={[{ id: "packages", label: "Packages" }, { id: "options", label: "All options" }, { id: "timeline", label: "Timeline" }, { id: "negotiation", label: "Negotiation" }, { id: "monitoring", label: "Monitoring" }]} />
           </div>
           {tab === "packages" && (
-            <div className="grid gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {plan.packages.map((p) => <PackageCard key={p.tier} pkg={p} budget={plan.requirements.budget} recommended={p.tier === plan.recommendedTier} eventId={eventId} />)}
               {plan.packages.length === 0 && <p className="body-6 text-bad">No package could be built. {plan.feasibility.suggestions.join(" ")}</p>}
             </div>
@@ -160,9 +160,9 @@ export function PlannerApp({ initial, aiMode }: { initial: Initial | null; aiMod
           {tab === "timeline" && <Card className="p-6"><ScheduleView tasks={plan.schedule.tasks} conflicts={plan.schedule.conflicts} /></Card>}
           {tab === "negotiation" && <Card className="p-6"><NegotiationList items={plan.negotiation} eventId={eventId} /></Card>}
           {tab === "monitoring" && (
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="p-6"><CardHeader title="Preflight checks" className="px-0 pt-0" /><div className="mt-4"><MonitoringList checks={plan.monitoring} backups={plan.contingencyPlans} /></div></Card>
-              {plan.theme && <Card className="p-6"><CardHeader title="Decoration theme" className="px-0 pt-0" /><div className="mt-4"><ThemeCard theme={plan.theme} /></div></Card>}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <Card className="p-6"><CardHeader title="Preflight checks" flush /><div className="mt-4"><MonitoringList checks={plan.monitoring} backups={plan.contingencyPlans} /></div></Card>
+              {plan.theme && <Card className="p-6"><CardHeader title="Decoration theme" flush /><div className="mt-4"><ThemeCard theme={plan.theme} /></div></Card>}
             </div>
           )}
           {rec && (

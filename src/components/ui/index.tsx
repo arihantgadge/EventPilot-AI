@@ -54,9 +54,9 @@ export function Card({ className, children, ...rest }: ComponentProps<"div">) {
   );
 }
 
-export function CardHeader({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
+export function CardHeader({ title, subtitle, action, className, flush }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string; flush?: boolean }) {
   return (
-    <div className={cn("flex flex-wrap items-start justify-between gap-3 px-6 pt-6", className)}>
+    <div className={cn("flex flex-wrap items-start justify-between gap-3", !flush && "px-6 pt-6", className)}>
       <div className="min-w-0">
         <h2 className="heading-6 text-plum-950">{title}</h2>
         {subtitle && <p className="body-6 mt-1 text-muted">{subtitle}</p>}
@@ -90,16 +90,21 @@ export function Field({ label, hint, error, htmlFor, children, className }: { la
   );
 }
 
-const inputBase = "w-full rounded-xl border border-line bg-white px-3 py-2 body-6 text-ink placeholder:text-muted/70 transition-[border-color,box-shadow] duration-300 ease-expo focus:border-plum-400 focus:outline-none focus:ring-2 focus:ring-plum-200 aria-[invalid=true]:border-bad";
+const inputBase = "rounded-xl border px-3 py-2 body-6 transition-[border-color,box-shadow] duration-300 ease-expo focus:outline-none focus:ring-2 aria-[invalid=true]:border-bad";
+const inputLight = "border-line bg-white text-ink placeholder:text-muted/70 focus:border-plum-400 focus:ring-plum-200";
+const inputDark = "border-plum-700 bg-plum-950/60 text-ivory-50 placeholder:text-plum-400 focus:border-marigold-500 focus:ring-marigold-500/30";
 
-export function Input({ className, ...rest }: ComponentProps<"input">) {
-  return <input className={cn(inputBase, className)} {...rest} />;
+// Full width unless the caller sets its own width (avoids conflicting w-* utilities).
+const width = (className?: string) => (/(^|\s)(w-|min-w-0 flex-1|flex-1)/.test(className ?? "") ? "" : "w-full");
+
+export function Input({ className, dark, ...rest }: ComponentProps<"input"> & { dark?: boolean }) {
+  return <input className={cn(inputBase, width(className), dark ? inputDark : inputLight, className)} {...rest} />;
 }
-export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
-  return <textarea className={cn(inputBase, "min-h-24 resize-y", className)} {...rest} />;
+export function Textarea({ className, dark, ...rest }: ComponentProps<"textarea"> & { dark?: boolean }) {
+  return <textarea className={cn(inputBase, width(className), dark ? inputDark : inputLight, "min-h-24 resize-y", className)} {...rest} />;
 }
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
-  return <select className={cn(inputBase, "pr-8", className)} {...rest}>{children}</select>;
+  return <select className={cn(inputBase, width(className), inputLight, "pr-8", className)} {...rest}>{children}</select>;
 }
 
 export function Progress({ value, max = 100, tone = "plum", label }: { value: number; max?: number; tone?: "plum" | "marigold" | "bad" | "good"; label?: string }) {

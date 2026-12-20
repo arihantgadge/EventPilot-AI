@@ -1,4 +1,4 @@
-import { run, tx } from "../db";
+import { get, json, run, tx } from "../db";
 import { ApiError } from "../errors";
 import { formatINR } from "../format";
 import { extractChange } from "../ai/extract";
@@ -74,7 +74,8 @@ export async function planEvent(input: PlanRunInput): Promise<PlanRunResult> {
   ctx.memory.set("event.requirements", req, "orchestrator");
   await ctx.pause();
 
-  const allocation = await runBudgetAllocation(req, ctx);
+  const prefs = json<{ contingencyPercent?: number }>(get<{ preferences: string }>("SELECT preferences FROM users WHERE id = ?", input.userId)?.preferences, {});
+  const allocation = await runBudgetAllocation(req, ctx, (prefs.contingencyPercent ?? 5) / 100);
 
   // Sourcing agents run concurrently; unaffected ones reuse the previous version's shortlist.
   const affected = previous ? affectedAgents(input.change ?? null) : "all";

@@ -88,7 +88,7 @@ export function OptionList({ plan }: { plan: Plan }) {
           <div key={cat}>
             <h3 className="title-3 mb-3 text-plum-950">{CATEGORY_LABELS[cat]} <span className="caption-5 text-muted">· {opts.length} shortlisted</span></h3>
             {opts.length === 0 ? <p className="caption-2 text-bad">No available option on this date.</p> : (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {opts.map((o) => {
                   const chosen = rec?.items.some((i) => i.category === cat && i.vendorId === o.vendorId && i.cost === o.cost);
                   return (
@@ -118,7 +118,7 @@ export function ScheduleView({ tasks, conflicts }: { tasks: ScheduleTask[]; conf
   const day = tasks.filter((t) => t.phase !== "preparation");
   const prep = tasks.filter((t) => t.phase === "preparation");
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <div className="lg:col-span-3">
         <ConflictList conflicts={conflicts} />
         <ol className="relative mt-4 space-y-0 border-l-2 border-ivory-300 pl-6">
@@ -219,7 +219,7 @@ export function ThemeCard({ theme }: { theme: ThemeRecommendation }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <div className="flex">{theme.palette.map((c) => <span key={c} className="-ml-1 size-7 rounded-full border-2 border-ivory-50 first:ml-0" style={{ backgroundColor: c }} aria-hidden="true" />)}</div>
+        <div className="flex">{theme.palette.map((c) => <span key={c} className="-ml-1 size-7 rounded-full border-2 border-ivory-50 ring-1 ring-line first:ml-0" style={{ backgroundColor: c }} aria-hidden="true" />)}</div>
         <p className="title-3 text-plum-950">{theme.name}</p>
       </div>
       <ul className="mt-3 space-y-1">{theme.ideas.map((i) => <li key={i} className="caption-2 text-plum-900">• {i}</li>)}</ul>

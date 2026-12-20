@@ -6,7 +6,7 @@ import { LANGUAGES } from "@/lib/types";
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("profile"), name: z.string().trim().min(2), phone: z.string().trim().max(20).optional(), city: z.string().trim().min(2), language: z.enum(LANGUAGES) }),
-  z.object({ action: z.literal("preferences"), preferences: z.object({ emailUpdates: z.boolean(), priceAlerts: z.boolean(), autoMonitor: z.boolean(), defaultDiet: z.string(), contingencyPercent: z.number().min(0).max(20) }).partial() }),
+  z.object({ action: z.literal("preferences"), preferences: z.object({ priceAlerts: z.boolean(), autoMonitor: z.boolean(), defaultDiet: z.string(), contingencyPercent: z.number().min(0).max(20) }).partial() }),
   z.object({ action: z.literal("password"), current: z.string().min(1), next: z.string().min(8, "Use at least 8 characters") }),
   z.object({ action: z.literal("mcp_token") }),
   z.object({ action: z.literal("revoke_mcp") }),

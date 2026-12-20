@@ -43,24 +43,24 @@ export interface ExtractionResult {
   note?: string;
 }
 
-export async function extractRequirements(prompt: string, defaults: { city?: string } = {}): Promise<ExtractionResult> {
+export async function extractRequirements(prompt: string, defaults: { city?: string; diet?: EventRequirements["dietary"] } = {}): Promise<ExtractionResult> {
   const base = today();
   if (isAIEnabled()) {
     try {
       const raw = await generateJSON({
         system: SYSTEM,
-        user: `Today is ${base} (${new Date(`${base}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long" })}). The user's default city is ${defaults.city ?? "Pune"}.\n\nRequest:\n${prompt}`,
+        user: `Today is ${base} (${new Date(`${base}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long" })}). The user's default city is ${defaults.city ?? "Pune"} and default menu is ${defaults.diet ?? "veg"}.\n\nRequest:\n${prompt}`,
         schema: REQUIREMENTS_JSON_SCHEMA,
       }) as Record<string, unknown> & { assumptions: string[] };
       const { assumptions, ...rest } = raw;
       const requirements = RequirementsSchema.parse({ area: null, ...rest });
       return { requirements, assumptions: assumptions ?? [], source: "claude" };
     } catch (err) {
-      const fallback = parseEventRequest(prompt, { city: defaults.city, today: base });
+      const fallback = parseEventRequest(prompt, { city: defaults.city, today: base, diet: defaults.diet });
       return { ...fallback, source: "demo", note: `Claude was unavailable (${err instanceof AIUnavailable ? err.message : "error"}), used the built in parser.` };
     }
   }
-  const parsed = parseEventRequest(prompt, { city: defaults.city, today: base });
+  const parsed = parseEventRequest(prompt, { city: defaults.city, today: base, diet: defaults.diet });
   return { requirements: parsed.requirements, assumptions: parsed.assumptions, source: "demo" };
 }
 

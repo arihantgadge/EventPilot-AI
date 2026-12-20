@@ -4,7 +4,7 @@ import { extractRequirements } from "@/lib/ai/extract";
 import { planEvent } from "@/lib/agents/orchestrator";
 import { newRunId } from "@/lib/agents/context";
 import { AGENT_STEP_DELAY_MS, ndjsonStream } from "@/lib/stream";
-import { RequirementsSchema } from "@/lib/types";
+import { RequirementsSchema, type EventRequirements } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -22,7 +22,8 @@ export const POST = withUser(async (req, { user }) => {
     send({ type: "status", runId, message: "Understanding your request" });
     let requirements = body.requirements;
     if (!requirements) {
-      const extracted = await extractRequirements(body.prompt, { city: user.city ?? "Pune" });
+      const prefs = JSON.parse(user.preferences || "{}") as { defaultDiet?: EventRequirements["dietary"] };
+      const extracted = await extractRequirements(body.prompt, { city: user.city ?? "Pune", diet: prefs.defaultDiet });
       requirements = extracted.requirements;
       send({ type: "requirements", requirements, assumptions: extracted.assumptions, source: extracted.source, note: extracted.note ?? null });
     } else {

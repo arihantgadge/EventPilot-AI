@@ -23,10 +23,12 @@ export const PATCH = withUser<{ params: Promise<{ id: string }> }>(async (req, {
     if (b.price !== undefined && b.price !== listing.price) {
       run("UPDATE listings SET price = ? WHERE id = ?", b.price, id);
       run("INSERT INTO price_history (listing_id, old_price, new_price) VALUES (?, ?, ?)", id, listing.price, b.price);
-      const affected = all<{ id: number; organizer_id: number; title: string }>(
-        `SELECT DISTINCT e.id, e.organizer_id, e.title FROM events e JOIN event_versions v ON v.event_id = e.id AND v.version = e.current_version
+      const affected = all<{ id: number; organizer_id: number; title: string; preferences: string }>(
+        `SELECT DISTINCT e.id, e.organizer_id, e.title, u.preferences FROM events e JOIN event_versions v ON v.event_id = e.id AND v.version = e.current_version
+         JOIN users u ON u.id = e.organizer_id
          WHERE e.status IN ('planning','planned') AND v.plan LIKE ?`, `%"listingId":${id},%`);
       for (const ev of affected) {
+        if ((JSON.parse(ev.preferences || "{}") as { priceAlerts?: boolean }).priceAlerts === false) continue;
         notify({ userId: ev.organizer_id, eventId: ev.id, type: "price_change", title: `Price change: ${listing.title}`, body: `${vendor.name} changed the price from ${formatINR(listing.price)} to ${formatINR(b.price)}. Replan ${ev.title} to see the impact.`, link: `/events/${ev.id}` });
         count++;
       }

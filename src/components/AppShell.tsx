@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  Bell, CalendarDots, ChatCircleDots, Columns, GearSix, House, Package, ShoppingCartSimple, SignOut, Sparkle, Storefront, Confetti, Speaker, Lightning,
+  Bell, CalendarDots, ChatCircleDots, Columns, GearSix, House, Package, ShoppingCartSimple, SignOut, Sparkle, Storefront, Confetti, SpeakerHifi, Lightning,
 } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "./ui";
 import { api } from "./ui/client";
@@ -43,7 +43,7 @@ const ORGANIZER_NAV = [
   { href: "/planner", label: "AI planner", icon: Sparkle },
   { href: "/events", label: "My events", icon: Confetti },
   { href: "/marketplace", label: "Marketplace", icon: Storefront },
-  { href: "/rentals", label: "Rentals", icon: Speaker },
+  { href: "/rentals", label: "Rentals", icon: SpeakerHifi },
   { href: "/compare", label: "Compare", icon: Columns },
   { href: "/calendar", label: "Calendar", icon: CalendarDots },
   { href: "/assistant", label: "Assistant", icon: ChatCircleDots },
@@ -184,7 +184,7 @@ export function AppShell({ user, events, aiMode, initialUnread, initialCart, chi
                 {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-marigold-500 px-1 caption-3 text-plum-950">{count}</span>}
               </Link>
             )}
-            <Link href="/settings" className="rounded-xl p-2 text-plum-900 hover:bg-ivory-200" aria-label="Settings"><GearSix size={22} weight={pathname === "/settings" ? "fill" : "regular"} /></Link>
+            <Link href="/settings" className="hidden rounded-xl p-2 text-plum-900 hover:bg-ivory-200 sm:block" aria-label="Settings"><GearSix size={22} weight={pathname === "/settings" ? "fill" : "regular"} /></Link>
           </div>
         </header>
 
@@ -248,7 +248,7 @@ export function Logo({ dark }: { dark?: boolean }) {
         <path d="M9 21.5 16 8l7 13.5-7-3.6-7 3.6Z" fill="#2A1638" />
         <circle cx="16" cy="23.5" r="1.8" fill="#2A1638" />
       </svg>
-      <span className={cn("title-2", dark ? "text-plum-950" : "text-ivory-50")}>EventPilot <span className="text-marigold-500">AI</span></span>
+      <span className={cn("title-2 whitespace-nowrap", dark ? "text-plum-950" : "text-ivory-50")}>EventPilot <span className="text-marigold-500">AI</span></span>
     </span>
   );
 }

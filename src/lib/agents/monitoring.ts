@@ -128,7 +128,7 @@ export async function proposeReplacement(eventId: number, cancelled: BookingRow[
     cancelledItemIds: cancelled.map((c) => c.id),
     oldCost,
     replacement,
-    alternatives: options.filter((o) => o !== replacement).slice(0, 3).map((o) => ({ vendorName: o.vendorName, cost: o.cost, quality: o.quality })),
+    alternatives: options.filter((o) => o.vendorId !== replacement.vendorId).slice(0, 3).map((o) => ({ vendorName: o.vendorName, cost: o.cost, quality: o.quality })),
     newCost: replacement.cost,
     delta,
     budget: req.budget,

@@ -1,5 +1,6 @@
 import { ApiError, intParam, ok, withUser } from "@/lib/api";
-import { run } from "@/lib/db";
+import { get, run } from "@/lib/db";
+import { latestVersion } from "@/lib/repo/events";
 import { analysePdf } from "@/lib/quotation";
 import { getEventForUser } from "@/lib/repo/events";
 
@@ -9,6 +10,22 @@ export const maxDuration = 120;
 export const POST = withUser<{ params: Promise<{ id: string }> }>(async (req, { params, user }) => {
   const id = intParam((await params).id);
   const ev = getEventForUser(id, user);
+  if (req.headers.get("content-type")?.includes("application/json")) {
+    // Start a negotiation from one of the Negotiation Agent's opportunities.
+    const body = (await req.json().catch(() => ({}))) as { listingId?: number };
+    const opp = latestVersion(id)?.plan.negotiation.find((n) => n.listingId === body.listingId);
+    if (!opp) throw new ApiError(404, "That negotiation opportunity is no longer in the current plan.");
+    const existing = get<{ id: number }>("SELECT id FROM quotations WHERE event_id = ? AND listing_id = ? AND status != 'rejected'", id, opp.listingId);
+    if (existing) return ok({ id: existing.id });
+    const qid = run(
+      `INSERT INTO quotations (event_id, vendor_id, listing_id, vendor_name, category, amount, line_items, status, source, counter_amount, counter_message)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'received', 'marketplace', ?, ?)`,
+      id, opp.vendorId, opp.listingId, opp.vendorName, opp.category, opp.currentPrice * opp.quantity,
+      JSON.stringify([{ description: opp.vendorName, quantity: opp.quantity, unit: opp.unit, rate: opp.currentPrice, amount: opp.currentPrice * opp.quantity }]),
+      opp.targetPrice * opp.quantity, opp.draft,
+    ).lastId;
+    return ok({ id: qid }, { status: 201 });
+  }
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) throw new ApiError(400, "Choose a PDF quotation to upload.");
