@@ -75,7 +75,7 @@ export function parseBudget(t: string): number | null {
   const unit = "(k|thousand|lakhs?|lacs?|l|cr|crore|हजार|हज़ार|लाख|करोड़|कोटी)?";
   const patterns = [
     new RegExp(`(?:₹|rs\\.?|inr|rupees)\\s*([\\d,]+(?:\\.\\d+)?)\\s*${unit}(?![a-z])`),
-    new RegExp(`(?:budget|within|under|upto|up to|max(?:imum)?|बजट|बजेट)\\s*(?:of|is|:)?\\s*(?:₹|rs\\.?|inr)?\\s*([\\d,]+(?:\\.\\d+)?)\\s*${unit}(?![a-z])`),
+    new RegExp(`(?:budget|within|under|upto|up to|max(?:imum)?|बजट|बजेट)\\s*(?:of|is|:)?\\s*(?:₹|rs\\.?|inr|[^\\d\\sa-z]{1,3})?\\s*([\\d,]+(?:\\.\\d+)?)\\s*${unit}(?![a-z])`),
     new RegExp(`([\\d,]+(?:\\.\\d+)?)\\s*(k|lakhs?|lacs?|हजार|हज़ार|लाख)(?![a-z])`),
     new RegExp(`([\\d,]+(?:\\.\\d+)?)\\s*(?:rupees|रुपये|रुपए|रु)`),
   ];

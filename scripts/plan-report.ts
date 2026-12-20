@@ -1,4 +1,5 @@
-// Dev sanity check: seed an in-memory DB, run the farewell plan and print the packages.
+export {};
+// Prints every demo plan from a fresh in-memory database: npx tsx scripts/plan-report.ts
 process.env.EP_DB_PATH = ":memory:";
 process.env.EP_DEMO_MODE = "1";
 async function main() {
