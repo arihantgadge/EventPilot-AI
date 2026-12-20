@@ -55,7 +55,7 @@ export const RequirementsSchema = z.object({
   area: z.string().nullable().default(null),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).default("18:00"),
-  durationHours: z.number().min(1).max(16).default(5),
+  durationHours: z.number().min(1).max(16).default(4),
   guestCount: z.number().int().min(5).max(5000),
   budget: z.number().int().min(1000).max(100_000_000),
   dietary: z.enum(DIETS).default("veg"),
